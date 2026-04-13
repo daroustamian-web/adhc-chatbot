@@ -320,6 +320,44 @@
       border-color: #14b8a6;
     }
 
+    /* Intake summary card */
+    .intake-summary {
+      align-self: flex-start;
+      max-width: 90%;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      border-radius: 16px;
+      padding: 1.25rem;
+      animation: msgIn 0.3s ease;
+    }
+    .intake-summary h4 {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #14b8a6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .intake-summary .summary-row {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.35rem 0;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .intake-summary .summary-row:last-child { border-bottom: none; }
+    .intake-summary .summary-label {
+      color: #94a3b8;
+      min-width: 110px;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+    .intake-summary .summary-value {
+      color: #e2e8f0;
+    }
+
     /* ===== FLOATING BUTTON ===== */
     #chat-fab {
       position: fixed;
@@ -649,11 +687,11 @@
         conversationHistory.push({ role: 'assistant', content: data.message });
         addMessage(data.message, 'bot');
 
-        // Log intake data if collected
+        // Render intake summary card if collected
         if (data.intakeData) {
           console.log('=== INTAKE DATA COLLECTED ===');
           console.log(data.intakeData);
-          // You could send this to a webhook, CRM, Google Sheet, etc.
+          showIntakeSummary(data.intakeData);
         }
       } catch (err) {
         removeTyping();
@@ -663,6 +701,30 @@
         document.getElementById('send-btn').disabled = false;
         document.getElementById('user-input').focus();
       }
+    }
+
+    // ===== INTAKE SUMMARY =====
+    function showIntakeSummary(rawData) {
+      const container = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'intake-summary';
+
+      const lines = rawData.split('\n').filter(l => l.trim());
+      let rowsHTML = '';
+      lines.forEach(line => {
+        const colonIdx = line.indexOf(':');
+        if (colonIdx > 0) {
+          const label = line.substring(0, colonIdx).trim();
+          const value = line.substring(colonIdx + 1).trim();
+          if (value && value !== '[' && !value.startsWith('[')) {
+            rowsHTML += `<div class="summary-row"><span class="summary-label">${label}</span><span class="summary-value">${value}</span></div>`;
+          }
+        }
+      });
+
+      div.innerHTML = `<h4>&#9989; Your Intake Summary</h4>${rowsHTML}`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
     }
 
     // ===== KEYBOARD =====
